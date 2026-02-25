@@ -1,0 +1,1253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ContractIQ — Explain My Contract</title>
+  <style>
+    :root{
+      /* Core palette (2–3 colors + neutrals) */
+      --bg0:#0B1220;     /* deep navy */
+      --bg1:#0F172A;     /* slate/navy */
+      --surface:#111827; /* charcoal */
+      --surface2:#0C1426;
+      --border:rgba(255,255,255,.08);
+      --border2:rgba(255,255,255,.06);
+
+      --text:#E5E7EB;    /* off-white (not pure white) */
+      --muted:#9CA3AF;   /* muted gray */
+      --muted2:#A7B0C0;
+
+      --accent:#5B6EF5;  /* muted slate blue */
+      --accent2:#3BA99C; /* dusty teal */
+      --warn:#F59E0B;    /* amber */
+      --danger:#F87171;  /* soft red */
+      --ok:#34D399;      /* soft green */
+
+      --shadow: 0 10px 30px rgba(0,0,0,.45);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body{
+      margin:0;
+      font-family: var(--sans);
+      color: var(--text);
+      background:
+        radial-gradient(1200px 700px at 10% 0%, rgba(91,110,245,.12), transparent 55%),
+        radial-gradient(900px 600px at 90% 10%, rgba(59,169,156,.10), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      letter-spacing: .2px;
+    }
+
+    .wrap{
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 18px 60px;
+    }
+
+    /* Top bar */
+    .top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      padding: 14px 16px;
+      border: 1px solid var(--border2);
+      background: rgba(17,24,39,.55);
+      backdrop-filter: blur(10px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width: 240px;
+    }
+    .logo{
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      background:
+        linear-gradient(180deg, rgba(91,110,245,.35), rgba(91,110,245,.10));
+      border: 1px solid rgba(91,110,245,.35);
+      display:grid;
+      place-items:center;
+      box-shadow: 0 8px 18px rgba(0,0,0,.35);
+    }
+    .logo svg{ opacity:.9 }
+    .brand h1{
+      font-size: 14.5px;
+      margin: 0;
+      font-weight: 650;
+      line-height: 1.2;
+    }
+    .brand p{
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    .top-actions{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap: wrap;
+      justify-content:flex-end;
+    }
+
+    /* Buttons */
+    .btn{
+      appearance:none;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight: 600;
+      font-size: 13px;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      transition: transform .12s ease, opacity .12s ease, border-color .12s ease, box-shadow .12s ease, background .12s ease;
+      user-select:none;
+    }
+    .btn:hover{
+      border-color: rgba(255,255,255,.14);
+      box-shadow: 0 10px 24px rgba(0,0,0,.25);
+      transform: translateY(-1px);
+    }
+    .btn:active{ transform: translateY(0px); opacity: .92; }
+    .btn.primary{
+      background: rgba(91,110,245,.16);
+      border-color: rgba(91,110,245,.35);
+    }
+    .btn.primary:hover{
+      box-shadow: 0 12px 28px rgba(91,110,245,.12), 0 10px 24px rgba(0,0,0,.25);
+    }
+    .btn.teal{
+      background: rgba(59,169,156,.14);
+      border-color: rgba(59,169,156,.32);
+    }
+    .btn.ghost{
+      background: transparent;
+    }
+
+    .pill{
+      font-size: 12px;
+      padding: 6px 10px;
+      border: 1px solid var(--border2);
+      border-radius: 999px;
+      color: var(--muted2);
+      background: rgba(0,0,0,.14);
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      white-space:nowrap;
+    }
+    .dot{
+      width:8px; height:8px; border-radius:99px;
+      background: rgba(255,255,255,.25);
+      box-shadow: 0 0 0 3px rgba(255,255,255,.05);
+    }
+    .dot.ok{ background: var(--ok); box-shadow: 0 0 0 3px rgba(52,211,153,.12); }
+    .dot.warn{ background: var(--warn); box-shadow: 0 0 0 3px rgba(245,158,11,.12); }
+    .dot.danger{ background: var(--danger); box-shadow: 0 0 0 3px rgba(248,113,113,.12); }
+
+    /* Layout */
+    .grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    @media (max-width: 980px){
+      .grid{ grid-template-columns: 1fr; }
+      .brand{ min-width: auto; }
+    }
+
+    .card{
+      border: 1px solid var(--border2);
+      background: rgba(17,24,39,.55);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card-header{
+      padding: 14px 14px 12px;
+      border-bottom: 1px solid var(--border2);
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap: 12px;
+      background: linear-gradient(180deg, rgba(255,255,255,.03), transparent);
+    }
+    .card-title{
+      margin:0;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: .2px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .card-sub{
+      margin: 6px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .card-body{ padding: 14px; }
+
+    .split{
+      display:flex;
+      gap:10px;
+      flex-wrap: wrap;
+      align-items:center;
+    }
+
+    label{
+      display:block;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    select, input[type="text"], textarea{
+      width: 100%;
+      background: rgba(0,0,0,.16);
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 10px 12px;
+      outline:none;
+      transition: border-color .12s ease, box-shadow .12s ease, opacity .12s ease;
+      font-size: 13px;
+    }
+    textarea{
+      min-height: 240px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+    select:focus, input:focus, textarea:focus{
+      border-color: rgba(91,110,245,.35);
+      box-shadow: 0 0 0 4px rgba(91,110,245,.10);
+    }
+
+    .drop{
+      border: 1px dashed rgba(255,255,255,.14);
+      background: rgba(0,0,0,.14);
+      border-radius: var(--radius);
+      padding: 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      transition: border-color .12s ease, background .12s ease;
+    }
+    .drop.dragover{
+      border-color: rgba(59,169,156,.45);
+      background: rgba(59,169,156,.08);
+    }
+    .drop-left{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+    }
+    .drop p{
+      margin:0;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.35;
+    }
+    .drop strong{ color: var(--text); font-weight: 650; }
+
+    .tiny{
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .tiny code{
+      font-family: var(--mono);
+      font-size: 12px;
+      color: rgba(229,231,235,.9);
+      background: rgba(255,255,255,.05);
+      padding: 2px 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,.06);
+    }
+
+    /* Results */
+    .score{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      padding: 12px 12px;
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      background: rgba(0,0,0,.14);
+    }
+    .score .n{
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: .2px;
+    }
+    .score .label{
+      color: var(--muted);
+      font-size: 12.5px;
+      margin-top: 2px;
+    }
+    .meter{
+      height: 10px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 999px;
+      overflow:hidden;
+      width: 100%;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+    }
+    .meter > div{
+      height: 100%;
+      width: 0%;
+      background: rgba(91,110,245,.60);
+      border-right: 1px solid rgba(255,255,255,.10);
+      transition: width .35s ease;
+    }
+
+    .clause{
+      border: 1px solid var(--border2);
+      background: rgba(0,0,0,.12);
+      border-radius: var(--radius);
+      padding: 12px 12px;
+      margin-top: 10px;
+    }
+    .clause-top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap: wrap;
+    }
+    .clause h3{
+      margin:0;
+      font-size: 13.5px;
+      font-weight: 750;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .tag{
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border2);
+      color: var(--muted2);
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      background: rgba(255,255,255,.03);
+    }
+    .tag.high{ border-color: rgba(248,113,113,.25); background: rgba(248,113,113,.08); }
+    .tag.med{ border-color: rgba(245,158,11,.25); background: rgba(245,158,11,.08); }
+    .tag.low{ border-color: rgba(52,211,153,.25); background: rgba(52,211,153,.08); }
+
+    .clause .text{
+      margin: 10px 0 0;
+      color: rgba(229,231,235,.92);
+      font-size: 13px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+    .clause .why, .clause .neg, .clause .bench{
+      margin-top: 10px;
+      border-top: 1px solid var(--border2);
+      padding-top: 10px;
+    }
+    .k{
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .k svg{ opacity:.85 }
+    .v{
+      font-size: 13px;
+      line-height: 1.45;
+      color: rgba(229,231,235,.92);
+      margin:0;
+      white-space: pre-wrap;
+    }
+
+    .muted-box{
+      border: 1px solid var(--border2);
+      background: rgba(0,0,0,.12);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 700px){
+      .row{ grid-template-columns: 1fr; }
+    }
+
+    .hr{
+      height: 1px;
+      background: var(--border2);
+      margin: 12px 0;
+    }
+
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: rgba(17,24,39,.92);
+      border: 1px solid rgba(255,255,255,.10);
+      color: rgba(229,231,235,.95);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .18s ease, transform .18s ease;
+      max-width: min(680px, calc(100vw - 28px));
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .toast.show{
+      opacity: 1;
+      transform: translateX(-50%) translateY(-4px);
+    }
+    .toast .mini{
+      width: 10px; height: 10px; border-radius: 99px;
+      background: rgba(91,110,245,.8);
+      box-shadow: 0 0 0 3px rgba(91,110,245,.12);
+      flex: 0 0 auto;
+    }
+    .sr-only{
+      position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+      overflow:hidden; clip:rect(0,0,0,0); border:0;
+    }
+    .hint{
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.35;
+    }
+    .hint a{
+      color: rgba(91,110,245,.95);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(91,110,245,.35);
+    }
+    .hint a:hover{ opacity:.92; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <!-- simple line icon -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M8 3h7l4 4v14a2 2 0 0 1-2 2H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z" stroke="rgba(229,231,235,.92)" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M15 3v5h5" stroke="rgba(229,231,235,.92)" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M8 12h8M8 16h8" stroke="rgba(229,231,235,.72)" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>ContractIQ</h1>
+          <p>Explain My Contract — risk, leverage, benchmarks</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <span class="pill" id="statusPill"><span class="dot" id="statusDot"></span><span id="statusText">Ready</span></span>
+        <button class="btn ghost" id="loadSampleBtn" title="Load a sample contract snippet">
+          <span aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M12 5v14M5 12h14" stroke="rgba(229,231,235,.85)" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </span>
+          Sample
+        </button>
+        <button class="btn" id="clearBtn" title="Clear input and results">
+          <span aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M6 7h12M10 7v14m4-14v14M9 7l1-2h4l1 2" stroke="rgba(229,231,235,.8)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          Clear
+        </button>
+        <button class="btn primary" id="analyzeBtn">
+          <span aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M4 19V5m0 14h16" stroke="rgba(229,231,235,.85)" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M8 15l3-3 3 2 5-6" stroke="rgba(229,231,235,.9)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          Analyze
+        </button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Input -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">
+              <span aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 20h9" stroke="rgba(229,231,235,.8)" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4 11.5-11.5Z" stroke="rgba(229,231,235,.9)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              Contract input
+            </div>
+            <p class="card-sub">Paste text or drop a .txt file. (Single-file prototype; no PDF/DOCX parsing here.)</p>
+          </div>
+          <span class="pill"><span class="dot"></span>Prototype</span>
+        </div>
+
+        <div class="card-body">
+          <div class="row">
+            <div>
+              <label for="contractType">Contract type</label>
+              <select id="contractType">
+                <option value="lease">Lease</option>
+                <option value="saas">SaaS agreement</option>
+                <option value="employment">Employment contract</option>
+                <option value="other">Other / unknown</option>
+              </select>
+            </div>
+            <div>
+              <label for="jurisdiction">Jurisdiction (optional)</label>
+              <input id="jurisdiction" type="text" placeholder="e.g., New York, CA, UK" />
+            </div>
+          </div>
+
+          <div style="height:12px"></div>
+
+          <div class="drop" id="dropzone">
+            <div class="drop-left">
+              <div aria-hidden="true" style="margin-top:2px">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 16V7" stroke="rgba(229,231,235,.85)" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M8.5 10.5 12 7l3.5 3.5" stroke="rgba(229,231,235,.85)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M20 16.5a4.5 4.5 0 0 0-3.8-4.44A5.5 5.5 0 0 0 5.2 13.6 3.7 3.7 0 0 0 5.7 21H18a3.5 3.5 0 0 0 2-4.5Z" stroke="rgba(229,231,235,.7)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div>
+                <p><strong>Drag & drop</strong> a <strong>.txt</strong> file, or choose a file.</p>
+                <p class="tiny">We’ll read it locally in your browser (no upload).</p>
+              </div>
+            </div>
+            <div class="split">
+              <input class="sr-only" type="file" id="fileInput" accept=".txt,text/plain" />
+              <button class="btn teal" id="chooseFileBtn">
+                <span aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 5v14M5 12h14" stroke="rgba(229,231,235,.9)" stroke-width="1.8" stroke-linecap="round"/>
+                  </svg>
+                </span>
+                Choose file
+              </button>
+            </div>
+          </div>
+
+          <div style="height:12px"></div>
+
+          <label for="contractText">Contract text</label>
+          <textarea id="contractText" placeholder="Paste the contract text here..."></textarea>
+
+          <div class="hint">
+            This prototype uses a lightweight rules engine to flag common risks. If you want real LLM analysis later, wire the “Analyze” button to a serverless endpoint (Vercel) and call an LLM with structured JSON output.
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="muted-box">
+            <div class="k">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" stroke="rgba(229,231,235,.8)" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M9.5 12.5 11 14l3.5-4" stroke="rgba(229,231,235,.9)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Privacy note
+            </div>
+            <p class="v">All analysis happens in-browser in this file. Nothing is uploaded anywhere.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Output -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">
+              <span aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" stroke="rgba(229,231,235,.85)" stroke-width="1.6"/>
+                  <path d="M12 7v5l3 2" stroke="rgba(229,231,235,.75)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              Findings
+            </div>
+            <p class="card-sub">Risk score, flagged clauses, negotiation leverage, and benchmark notes.</p>
+          </div>
+          <button class="btn" id="copyJsonBtn" title="Copy results JSON to clipboard">
+            <span aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M9 9h10v12H9z" stroke="rgba(229,231,235,.85)" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" stroke="rgba(229,231,235,.7)" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </span>
+            Copy JSON
+          </button>
+        </div>
+
+        <div class="card-body">
+          <div class="score">
+            <div>
+              <div class="n" id="riskScore">—</div>
+              <div class="label" id="riskLabel">No analysis yet</div>
+            </div>
+            <div style="flex:1; min-width: 160px;">
+              <div class="meter" aria-label="risk meter"><div id="meterFill"></div></div>
+              <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:12px; color:var(--muted);">
+                <span>Low</span><span>Medium</span><span>High</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="height: 12px;"></div>
+
+          <div class="muted-box" id="summaryBox">
+            <div class="k">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2 2 7l10 5 10-5-10-5Z" stroke="rgba(229,231,235,.8)" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M2 17l10 5 10-5" stroke="rgba(229,231,235,.7)" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M2 12l10 5 10-5" stroke="rgba(229,231,235,.9)" stroke-width="1.6" stroke-linejoin="round"/>
+              </svg>
+              Summary
+            </div>
+            <p class="v" id="summaryText">Paste a contract and click <strong>Analyze</strong>.</p>
+          </div>
+
+          <div style="height: 12px;"></div>
+
+          <div id="clauses"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="mini" aria-hidden="true"></span>
+    <span id="toastText">Copied</span>
+  </div>
+
+  <script>
+    // -----------------------------
+    // ContractIQ — single-file prototype
+    // -----------------------------
+
+    const els = {
+      contractType: document.getElementById('contractType'),
+      jurisdiction: document.getElementById('jurisdiction'),
+      contractText: document.getElementById('contractText'),
+
+      analyzeBtn: document.getElementById('analyzeBtn'),
+      clearBtn: document.getElementById('clearBtn'),
+      loadSampleBtn: document.getElementById('loadSampleBtn'),
+      copyJsonBtn: document.getElementById('copyJsonBtn'),
+
+      riskScore: document.getElementById('riskScore'),
+      riskLabel: document.getElementById('riskLabel'),
+      meterFill: document.getElementById('meterFill'),
+      summaryText: document.getElementById('summaryText'),
+      clauses: document.getElementById('clauses'),
+
+      statusPill: document.getElementById('statusPill'),
+      statusDot: document.getElementById('statusDot'),
+      statusText: document.getElementById('statusText'),
+
+      dropzone: document.getElementById('dropzone'),
+      chooseFileBtn: document.getElementById('chooseFileBtn'),
+      fileInput: document.getElementById('fileInput'),
+
+      toast: document.getElementById('toast'),
+      toastText: document.getElementById('toastText'),
+    };
+
+    let lastResult = null;
+
+    function toast(msg){
+      els.toastText.textContent = msg;
+      els.toast.classList.add('show');
+      window.clearTimeout(toast._t);
+      toast._t = window.setTimeout(() => els.toast.classList.remove('show'), 1400);
+    }
+
+    function setStatus(kind, text){
+      // kind: 'ready' | 'working' | 'warn' | 'danger'
+      els.statusText.textContent = text;
+      els.statusDot.className = 'dot';
+      if(kind === 'working') els.statusDot.classList.add('warn');
+      if(kind === 'warn') els.statusDot.classList.add('warn');
+      if(kind === 'danger') els.statusDot.classList.add('danger');
+      if(kind === 'ready') els.statusDot.classList.add('ok');
+      if(kind === 'idle') { /* neutral */ }
+    }
+
+    // --- Minimal rules engine ---
+    // NOTE: This is not legal advice.
+    const RULES = [
+      {
+        id: "auto-renewal",
+        title: "Auto-renewal / evergreen term",
+        risk: "medium",
+        score: 10,
+        patterns: [
+          /\bauto-?renew\b/i, /\bevergreen\b/i, /\brenews?\s+automatically\b/i
+        ],
+        why: "Auto-renewal can lock you into additional terms if notice windows are missed.",
+        negotiate: "Ask for manual renewal, longer notice (60–90 days), or a clear opt-out reminder.",
+        benchmark: "Common: 30–60 days notice for renewal; best-in-class includes explicit renewal notice and easy opt-out."
+      },
+      {
+        id: "termination-convenience",
+        title: "No termination for convenience / long lock-in",
+        risk: "high",
+        score: 18,
+        patterns: [
+          /\bno\s+termination\b/i,
+          /\bnon-?cancellable\b/i,
+          /\bnon\s*cancellable\b/i,
+          /\birrevocable\b/i,
+          /\bminimum\s+term\b/i
+        ],
+        why: "A hard lock-in increases cost and reduces flexibility if needs change.",
+        negotiate: "Add termination for convenience with a fee cap, or reduce minimum term / add ramp-down.",
+        benchmark: "SaaS: many agreements allow termination at renewal; some allow convenience termination with prorated refunds or capped fees."
+      },
+      {
+        id: "liability-cap",
+        title: "Overly low liability cap / broad exclusions",
+        risk: "high",
+        score: 16,
+        patterns: [
+          /\blimitation\s+of\s+liability\b/i,
+          /\bliability\s+shall\s+not\s+exceed\b/i,
+          /\bexcluding\s+all\s+liability\b/i,
+          /\bno\s+event\s+shall\b/i
+        ],
+        why: "If the other party’s liability is capped too low, you may bear outsized risk for their failures.",
+        negotiate: "Seek cap tied to fees paid (12–24 months) and carve-outs for confidentiality, IP infringement, gross negligence, or willful misconduct.",
+        benchmark: "Typical SaaS: cap ~ fees paid in last 12 months; carve-outs for confidentiality/IP are common."
+      },
+      {
+        id: "indemnity-one-sided",
+        title: "One-sided indemnity",
+        risk: "high",
+        score: 14,
+        patterns: [
+          /\bindemnif(y|ies|ication)\b/i,
+          /\bhold\s+harmless\b/i
+        ],
+        why: "One-sided indemnities can force you to cover the other party’s claims without reciprocal protection.",
+        negotiate: "Make indemnity mutual and scope it to third-party claims caused by each party’s breach or negligence.",
+        benchmark: "Balanced contracts include mutual indemnities; IP indemnity from vendor is typical in SaaS."
+      },
+      {
+        id: "assignment",
+        title: "Assignment without consent",
+        risk: "medium",
+        score: 8,
+        patterns: [
+          /\bassign(?:ment)?\b/i,
+          /\bwithout\s+your\s+consent\b/i,
+          /\bmay\s+assign\b/i
+        ],
+        why: "The other party may transfer the contract to an unknown acquirer or affiliate, changing risk profile.",
+        negotiate: "Require prior written consent (not unreasonably withheld) except for merger/acquisition with notice.",
+        benchmark: "Common: assignment allowed for corporate transactions with notice; otherwise consent required."
+      },
+      {
+        id: "confidentiality",
+        title: "Weak confidentiality protections",
+        risk: "medium",
+        score: 9,
+        patterns: [
+          /\bconfidential\b/i,
+          /\bnon-?disclosure\b/i
+        ],
+        why: "Overly narrow definitions or short survival periods can expose sensitive info.",
+        negotiate: "Broaden definition, add security obligations, and set survival to 3–5 years (or longer for trade secrets).",
+        benchmark: "Typical: 2–5 years survival; trade secrets survive indefinitely."
+      },
+      {
+        id: "late-fees-interest",
+        title: "Aggressive late fees / interest",
+        risk: "medium",
+        score: 8,
+        patterns: [
+          /\blate\s+fee\b/i,
+          /\binterest\s+at\b/i,
+          /\b(\d{1,2}\.?\d*)%\s+per\s+month\b/i
+        ],
+        why: "High penalties can stack quickly and reduce negotiating room in disputes.",
+        negotiate: "Cap late fees, add grace period, and ensure interest complies with law in the jurisdiction.",
+        benchmark: "Common: 1–1.5% per month with 10–15 day grace; best-in-class includes dispute carve-out."
+      },
+      {
+        id: "unilateral-changes",
+        title: "Unilateral changes to terms",
+        risk: "high",
+        score: 15,
+        patterns: [
+          /\bmay\s+modify\b/i,
+          /\bchange\s+the\s+terms\b/i,
+          /\bupdate\s+these\s+terms\b/i,
+          /\bat\s+any\s+time\b/i
+        ],
+        why: "Allows the other party to change key terms without your approval.",
+        negotiate: "Require written amendments signed by both parties; allow termination if material change occurs.",
+        benchmark: "Standard: amendments by mutual written agreement; online terms should be locked to an order form version."
+      },
+      {
+        id: "venue-arbitration",
+        title: "Unfavorable venue / mandatory arbitration",
+        risk: "medium",
+        score: 9,
+        patterns: [
+          /\bgoverning\s+law\b/i,
+          /\bvenue\b/i,
+          /\barbitration\b/i,
+          /\bexclusive\s+jurisdiction\b/i
+        ],
+        why: "Dispute resolution in a far venue increases cost and reduces leverage.",
+        negotiate: "Move venue to your state/country or choose neutral venue; ensure arbitration rules/cost sharing are fair.",
+        benchmark: "Common: vendor-favorable venue; negotiated deals often move to customer venue or a neutral forum."
+      },
+      {
+        id: "personal-guarantee",
+        title: "Personal guarantee",
+        risk: "high",
+        score: 20,
+        patterns: [
+          /\bpersonal\s+guarantee\b/i,
+          /\bguarant(or|y)\b/i
+        ],
+        why: "Creates personal liability beyond the entity signing the contract.",
+        negotiate: "Remove guarantee; if unavoidable, cap liability and limit to specific obligations/time period.",
+        benchmark: "Commercial agreements typically avoid personal guarantees except in small business/lease contexts."
+      },
+      {
+        id: "employment-noncompete",
+        title: "Non-compete / broad restrictive covenants",
+        risk: "high",
+        score: 18,
+        patterns: [
+          /\bnon-?compete\b/i,
+          /\brestrictive\s+covenant\b/i,
+          /\bsolicit(?:ation)?\b/i,
+          /\bnon-?solicit\b/i
+        ],
+        why: "Broad restrictions can limit future work opportunities and may be unenforceable depending on jurisdiction.",
+        negotiate: "Narrow duration/geo/scope; ensure it’s tied to legitimate interests; consider garden leave or compensation.",
+        benchmark: "Best practice: narrow non-solicit; non-competes are heavily restricted or banned in some jurisdictions."
+      },
+      {
+        id: "ip-ownership",
+        title: "IP ownership / work product assignment (overbroad)",
+        risk: "medium",
+        score: 10,
+        patterns: [
+          /\bintellectual\s+property\b/i,
+          /\bwork\s+product\b/i,
+          /\bassign(?:ment)?\b/i,
+          /\bownership\b/i
+        ],
+        why: "Overbroad IP assignment can capture pre-existing inventions or unrelated side projects.",
+        negotiate: "Exclude pre-existing IP; add schedule of prior inventions; limit assignment to work created in scope/time using company resources.",
+        benchmark: "Common: assignment of work created in scope; best-in-class includes clear carve-outs for prior inventions."
+      },
+      {
+        id: "security-audit",
+        title: "Security / audit rights missing",
+        risk: "medium",
+        score: 9,
+        patterns: [
+          /\bsecurity\b/i,
+          /\bsoc\s*2\b/i,
+          /\baudit\b/i,
+          /\bpenetration\b/i
+        ],
+        why: "If vendor security obligations are vague, you may lack recourse after incidents.",
+        negotiate: "Add security standards (SOC 2/ISO), incident notification timelines, and audit/reporting rights.",
+        benchmark: "SaaS: SOC 2 Type II reporting and 24–72 hour incident notice are common in enterprise deals."
+      }
+    ];
+
+    const TYPE_BENCH = {
+      lease: [
+        "Lease benchmarks often focus on: personal guarantee, maintenance obligations, default remedies, rent escalations, assignment/subletting, and early termination."
+      ],
+      saas: [
+        "SaaS benchmarks often focus on: liability caps, indemnities, uptime/SLAs, security commitments, renewal/termination, data rights, and unilateral changes."
+      ],
+      employment: [
+        "Employment benchmarks often focus on: restrictive covenants, IP assignment, termination/severance, confidentiality scope, and arbitration/venue."
+      ],
+      other: [
+        "General benchmarks: balanced liability, clear termination, mutual confidentiality, fair dispute resolution, and no unilateral changes."
+      ]
+    };
+
+    function normalizeText(s){
+      return (s || "").replace(/\r\n/g, "\n").trim();
+    }
+
+    function splitIntoClauses(text){
+      // Rough segmentation: split by blank lines or numbered headings.
+      const raw = text
+        .replace(/\n{3,}/g, "\n\n")
+        .split(/\n\s*\n/g)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      // If too few chunks, split by sentences-ish
+      if(raw.length < 4){
+        return text.split(/(?<=[\.\?\!])\s+(?=[A-Z(])/g).map(s => s.trim()).filter(s => s.length > 40);
+      }
+      return raw;
+    }
+
+    function classifyScore(total){
+      if(total >= 60) return { label: "High risk", kind: "danger" };
+      if(total >= 30) return { label: "Medium risk", kind: "warn" };
+      return { label: "Lower risk", kind: "ready" };
+    }
+
+    function uniqueById(items){
+      const seen = new Set();
+      const out = [];
+      for(const it of items){
+        if(seen.has(it.id)) continue;
+        seen.add(it.id);
+        out.push(it);
+      }
+      return out;
+    }
+
+    function analyzeRules({ text, type, jurisdiction }){
+      const clauses = splitIntoClauses(text);
+      const hits = [];
+
+      for(const rule of RULES){
+        let matchedText = null;
+        for(const clause of clauses){
+          if(rule.patterns.some(rx => rx.test(clause))){
+            matchedText = clause;
+            break;
+          }
+        }
+        if(matchedText){
+          hits.push({
+            id: rule.id,
+            title: rule.title,
+            clause_text: matchedText.slice(0, 1200), // keep it short
+            risk_level: rule.risk,
+            why_risky: rule.why + (jurisdiction ? ` (Jurisdiction noted: ${jurisdiction} — enforceability can vary.)` : ""),
+            suggested_negotiation: rule.negotiate,
+            benchmark_comparison: rule.benchmark,
+            score: rule.score
+          });
+        }
+      }
+
+      // Compute overall score: sum of matched rule scores, bounded 0-100
+      const rawScore = hits.reduce((a, c) => a + c.score, 0);
+      const overall = Math.max(0, Math.min(100, rawScore));
+
+      // Add a tiny type-based adjustment
+      const typeAdj = (type === "saas" && /sla|uptime|availability/i.test(text)) ? -3 : 0;
+      const finalScore = Math.max(0, Math.min(100, overall + typeAdj));
+
+      // Negotiation leverage summary: count highs, meds
+      const high = hits.filter(h => h.risk_level === "high").length;
+      const med  = hits.filter(h => h.risk_level === "medium").length;
+
+      const summary = [
+        high ? `${high} high-risk item${high>1?'s':''} to address` : "No obvious high-risk flags found",
+        med ? `${med} medium-risk area${med>1?'s':''} worth tightening` : "Few medium-risk flags detected",
+        ...(TYPE_BENCH[type] || TYPE_BENCH.other)
+      ].join(". ") + ".";
+
+      return {
+        contract_type: type,
+        jurisdiction: jurisdiction || null,
+        overall_risk_score: finalScore,
+        summary,
+        clauses: uniqueById(hits)
+          .sort((a,b) => (b.risk_level === "high") - (a.risk_level === "high") || b.score - a.score)
+          .map(({score, ...rest}) => rest) // hide internal score
+      };
+    }
+
+    function render(result){
+      lastResult = result;
+
+      const score = result.overall_risk_score;
+      els.riskScore.textContent = score.toString();
+      const c = classifyScore(score);
+      els.riskLabel.textContent = c.label;
+      setStatus(c.kind, c.label);
+
+      els.meterFill.style.width = Math.min(100, Math.max(0, score)) + "%";
+
+      els.summaryText.textContent = result.summary;
+
+      els.clauses.innerHTML = "";
+      if(!result.clauses.length){
+        els.clauses.innerHTML = `
+          <div class="muted-box">
+            <div class="k">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2 2 7l10 5 10-5-10-5Z" stroke="rgba(229,231,235,.8)" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M2 12l10 5 10-5" stroke="rgba(229,231,235,.9)" stroke-width="1.6" stroke-linejoin="round"/>
+              </svg>
+              No flagged clauses (rules-based)
+            </div>
+            <p class="v">This doesn’t guarantee the contract is safe — it just means the prototype rules didn’t match common patterns. Add more rules or wire up an LLM for deeper review.</p>
+          </div>
+        `;
+        return;
+      }
+
+      for(const clause of result.clauses){
+        const level = clause.risk_level;
+        const tagClass = level === "high" ? "high" : (level === "medium" ? "med" : "low");
+
+        const dotClass = level === "high" ? "danger" : (level === "medium" ? "warn" : "ok");
+
+        const el = document.createElement("div");
+        el.className = "clause";
+        el.innerHTML = `
+          <div class="clause-top">
+            <h3>
+              <span class="dot ${dotClass}" aria-hidden="true"></span>
+              ${escapeHtml(clause.title)}
+            </h3>
+            <span class="tag ${tagClass}">${escapeHtml(level.toUpperCase())}</span>
+          </div>
+          <div class="text">${escapeHtml(clause.clause_text)}</div>
+
+          <div class="why">
+            <div class="k">
+              ${icon("alert")}
+              Why it’s risky
+            </div>
+            <p class="v">${escapeHtml(clause.why_risky)}</p>
+          </div>
+
+          <div class="neg">
+            <div class="k">
+              ${icon("spark")}
+              Negotiation leverage
+            </div>
+            <p class="v">${escapeHtml(clause.suggested_negotiation)}</p>
+          </div>
+
+          <div class="bench">
+            <div class="k">
+              ${icon("scale")}
+              Benchmark vs standard terms
+            </div>
+            <p class="v">${escapeHtml(clause.benchmark_comparison)}</p>
+          </div>
+        `;
+        els.clauses.appendChild(el);
+      }
+    }
+
+    function icon(kind){
+      // inline, consistent line-style icons
+      if(kind === "alert"){
+        return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 9v4" stroke="rgba(229,231,235,.85)" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M12 17h.01" stroke="rgba(229,231,235,.85)" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M10.3 4.8h3.4L21 19.2a1.5 1.5 0 0 1-1.3 2.3H4.3A1.5 1.5 0 0 1 3 19.2L10.3 4.8Z" stroke="rgba(229,231,235,.7)" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>`;
+      }
+      if(kind === "spark"){
+        return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2l1.5 6.5L20 10l-6.5 1.5L12 18l-1.5-6.5L4 10l6.5-1.5L12 2Z" stroke="rgba(229,231,235,.8)" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M20 14l.8 3.2L24 18l-3.2.8L20 22l-.8-3.2L16 18l3.2-.8L20 14Z" stroke="rgba(229,231,235,.55)" stroke-width="1.4" stroke-linejoin="round"/>
+        </svg>`;
+      }
+      // scale
+      return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3v18" stroke="rgba(229,231,235,.8)" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M5 7h14" stroke="rgba(229,231,235,.65)" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M7 7l-3 6h6L7 7Z" stroke="rgba(229,231,235,.75)" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M17 7l-3 6h6l-3-6Z" stroke="rgba(229,231,235,.75)" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M8 21h8" stroke="rgba(229,231,235,.65)" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function escapeHtml(str){
+      return (str ?? "")
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function runAnalysis(){
+      const type = els.contractType.value;
+      const jurisdiction = normalizeText(els.jurisdiction.value);
+      const text = normalizeText(els.contractText.value);
+
+      if(!text || text.length < 80){
+        setStatus("warn", "Need more text");
+        toast("Paste more contract text (at least a few paragraphs).");
+        return;
+      }
+
+      setStatus("working", "Analyzing…");
+      // Simulate a short processing delay for UX
+      window.setTimeout(() => {
+        const result = analyzeRules({ text, type, jurisdiction });
+        render(result);
+        toast("Analysis complete");
+      }, 250);
+    }
+
+    function clearAll(){
+      els.contractText.value = "";
+      els.jurisdiction.value = "";
+      els.riskScore.textContent = "—";
+      els.riskLabel.textContent = "No analysis yet";
+      els.meterFill.style.width = "0%";
+      els.summaryText.textContent = "Paste a contract and click Analyze.";
+      els.clauses.innerHTML = "";
+      lastResult = null;
+      setStatus("idle", "Ready");
+      toast("Cleared");
+    }
+
+    // --- File handling ---
+    function readFile(file){
+      if(!file) return;
+      if(file.size > 2_000_000){
+        toast("File too large for this prototype (limit ~2MB).");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        els.contractText.value = String(reader.result || "");
+        toast(`Loaded: ${file.name}`);
+      };
+      reader.onerror = () => toast("Could not read file.");
+      reader.readAsText(file);
+    }
+
+    // --- Events ---
+    els.analyzeBtn.addEventListener('click', runAnalysis);
+    els.clearBtn.addEventListener('click', clearAll);
+
+    els.copyJsonBtn.addEventListener('click', async () => {
+      if(!lastResult){
+        toast("Nothing to copy yet.");
+        return;
+      }
+      const payload = JSON.stringify(lastResult, null, 2);
+      try{
+        await navigator.clipboard.writeText(payload);
+        toast("Results JSON copied");
+      }catch{
+        // fallback
+        const ta = document.createElement('textarea');
+        ta.value = payload;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        toast("Results JSON copied");
+      }
+    });
+
+    els.loadSampleBtn.addEventListener('click', () => {
+      els.contractType.value = "saas";
+      els.jurisdiction.value = "New York";
+      els.contractText.value =
+`MASTER SUBSCRIPTION AGREEMENT (EXCERPT)
+
+1. TERM; AUTO-RENEWAL.
+This Agreement begins on the Effective Date and continues for an initial term of twelve (12) months. Thereafter, the term renews automatically for successive one (1) year periods unless Customer provides written notice of non-renewal at least thirty (30) days before the end of the then-current term.
+
+2. FEES; LATE CHARGES.
+All fees are non-cancellable and non-refundable. Past due amounts accrue interest at 1.5% per month or the maximum rate permitted by law, whichever is less.
+
+3. LIMITATION OF LIABILITY.
+IN NO EVENT SHALL PROVIDER’S AGGREGATE LIABILITY EXCEED THE FEES PAID BY CUSTOMER IN THE THREE (3) MONTHS PRECEDING THE EVENT GIVING RISE TO THE CLAIM. PROVIDER SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES.
+
+4. INDEMNIFICATION.
+Customer shall indemnify and hold harmless Provider against any and all claims, damages, and expenses arising out of Customer’s use of the Services.
+
+5. CHANGES TO TERMS.
+Provider may modify these terms at any time by posting updated terms on its website. Continued use constitutes acceptance.
+
+6. GOVERNING LAW; VENUE.
+This Agreement is governed by the laws of Delaware and any dispute shall be resolved exclusively in the state or federal courts located in Wilmington, Delaware.`;
+      toast("Sample loaded");
+      setStatus("idle","Ready");
+    });
+
+    // Drag/drop
+    ['dragenter','dragover'].forEach(evt => {
+      els.dropzone.addEventListener(evt, (e) => {
+        e.preventDefault(); e.stopPropagation();
+        els.dropzone.classList.add('dragover');
+      });
+    });
+    ['dragleave','drop'].forEach(evt => {
+      els.dropzone.addEventListener(evt, (e) => {
+        e.preventDefault(); e.stopPropagation();
+        els.dropzone.classList.remove('dragover');
+      });
+    });
+    els.dropzone.addEventListener('drop', (e) => {
+      const file = e.dataTransfer.files && e.dataTransfer.files[0];
+      readFile(file);
+    });
+
+    els.chooseFileBtn.addEventListener('click', () => els.fileInput.click());
+    els.fileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      readFile(file);
+      e.target.value = "";
+    });
+
+    // Initial status
+    setStatus("idle","Ready");
+  </script>
+</body>
+</html>
